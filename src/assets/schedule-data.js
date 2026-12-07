@@ -4,6 +4,14 @@
 // `date` is ISO (YYYY-MM-DD) for sorting; `course` matches a COURSES slug.
 window.SCHEDULE = [
   {
+    course: "khoa-hoc-backend-golang",
+    label: "Backend Golang Level 1",
+    date: "2027-03-06",
+    dayVi: "Thứ 7 hàng tuần", dayEn: "Every Saturday",
+    time: "08:00–10:00",
+    durVi: "12 buổi · 12 tuần", durEn: "12 sessions · 12 weeks",
+  },
+  {
     course: "khoa-hoc-dsa",
     label: "DSA Level 2",
     date: "2027-02-28",
