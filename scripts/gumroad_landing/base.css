@@ -180,6 +180,19 @@
   /* a display rule beats the hidden attribute, so restore it explicitly */
   [hidden] { display: none !important; }
   .stars { color: var(--orange-ink); letter-spacing: .1em; }
+  .quotes { display: grid; gap: 1rem; max-width: 46rem; }
+  .quote {
+    margin: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.35rem 1.2rem;
+  }
+  .quote__stars { color: var(--orange-ink); letter-spacing: .12em; font-size: 1.05rem; }
+  .quote__text { margin: .7rem 0 .85rem; font-size: 1.02rem; line-height: 1.55; }
+  .quote__who { font-style: normal; font-size: .88rem; }
+  .quote__name { font-style: normal; font-weight: 700; color: var(--ink); }
+  .quote__via { color: var(--ink-soft); }
   .trustrow { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
   .chip {
     display: inline-flex; align-items: center; gap: .4rem;

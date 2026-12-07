@@ -14,6 +14,7 @@ visual and which book is the lead swap over. Output:
 Run: python3 scripts/gumroad_landing/build.py
 """
 
+import html
 import re
 from pathlib import Path
 
@@ -150,6 +151,21 @@ FORTY = {
         "cộng đồng suốt hơn ba năm qua. Phần lời khuyên trong sách rút ra từ hàng nghìn "
         "CV đã đọc ở đó."
     ),
+    # Written buyer reviews from GET /product_reviews?product_id=… . Star-only
+    # ratings still count in data-gumroad-field="review-count" but have no quote
+    # to show. The landing iframe cannot fetch Gumroad, so these are baked in.
+    "testimonials": [
+        {
+            "name": "Nguyen Cong Vu",
+            "rating": 5,
+            "quote": (
+                "Một cuốn sách hay, nó giúp mình có thể tự đối chiếu với bản thân bằng các "
+                "checklist todo khi làm CV. Ngoài ra nội dung cuốn sách bao phủ vừa sâu "
+                "(có hẳn 10 CV phân tích chi tiết) và vừa rộng (sinh viên cũng đọc được, "
+                "cho đến những người muốn apply những vị trí lead team ...). 100 điểm <3"
+            ),
+        },
+    ],
     # the book this page is hosted on
     "self": {
         "badge": "Bạn đang ở trang này",
@@ -339,6 +355,18 @@ CAFE = {
         "phỏng vấn cốt lõi của Big Tech: thuật toán, thiết kế hệ thống, behavioral và "
         "kiến thức nền."
     ),
+    "testimonials": [
+        {
+            "name": "Nguyen Cong Vu",
+            "rating": 5,
+            "quote": (
+                "Ngoài những câu chuyện thành công thì cuốn sách này có những bài học "
+                "kinh nghiệm từ những thất bại, giúp người sau đọc có thể tránh được các "
+                "\"vết xe đổ\" không đáng có trên con đường sự nghiệp. Đây thực sự là "
+                "cẩm nang chia sẻ về kỹ năng mềm và tư duy nghề nghiệp cho người làm công nghệ."
+            ),
+        },
+    ],
     "self": {
         "badge": "Bạn đang ở trang này",
         "cover": COVER_CAFE,
@@ -536,7 +564,7 @@ FAQ_REVIEW = (
     "Gumroad chỉ cho người đã mua chấm điểm, nên nút đánh giá không nằm ở trang này. Mở "
     '<a href="https://app.gumroad.com/library" target="_blank" rel="noopener">thư viện Gumroad</a> '
     "của bạn, chọn cuốn sách rồi chấm sao kèm nhận xét — link tới thư viện cũng có sẵn trong "
-    "email biên nhận lúc mua. Điểm và số lượt đánh giá sẽ hiện ngay trên trang này.",
+    "email biên nhận lúc mua. Điểm, số lượt, và các nhận xét có chữ sẽ hiện trên trang này.",
 )
 
 AUTHORS_PHOTO = (
@@ -647,13 +675,15 @@ SCRIPT = r"""<script>
     }, { threshold: 0 }).observe(anchor);
   }
 
-  /* ---------- rating row: only reveal it once there is a real rating ---------- */
+  /* ---------- rating row: hide only when there is nothing to show ---------- */
   var ratingRow = document.getElementById("ratingRow");
   if (ratingRow) {
     var countEl = ratingRow.querySelector('[data-gumroad-field="review-count"]');
     var rateEl = ratingRow.querySelector('[data-gumroad-field="rating"]');
     var count = parseInt(((countEl && countEl.textContent) || "").replace(/[^0-9]/g, ""), 10) || 0;
-    if (count > 0) {
+    if (count === 0) {
+      ratingRow.hidden = true;
+    } else {
       var score = parseFloat(((rateEl && rateEl.textContent) || "").replace(",", ".")) || 0;
       /* floor, never round up: the exact score sits next to the stars anyway,
          so erring low is better than claiming a star that was not earned */
@@ -811,6 +841,41 @@ def render(b):
         for q, a in b["faq"] + [FAQ_REVIEW]
     )
 
+    def stars(n):
+        n = max(0, min(5, int(n)))
+        return "★★★★★"[:n] + "☆☆☆☆☆"[: 5 - n]
+
+    quote_cards = "\n".join(
+        f"""        <blockquote class="quote rv">
+          <p class="quote__stars" aria-label="{t["rating"]} trên 5">{stars(t["rating"])}</p>
+          <p class="quote__text">{html.escape(t["quote"])}</p>
+          <footer class="quote__who">
+            <cite class="quote__name">{html.escape(t["name"])}</cite>
+            <span class="quote__via"> · đã mua trên Gumroad</span>
+          </footer>
+        </blockquote>"""
+        for t in b.get("testimonials") or []
+    )
+    quotes = ""
+    if quote_cards:
+        quotes = f"""  <section aria-labelledby="h-reviews">
+    <div class="wrap">
+      <div class="sec__head rv">
+        <p class="eyebrow">Đánh giá từ người đã mua</p>
+        <h2 id="h-reviews">Người đọc nói gì</h2>
+        <p class="lede">
+          <span data-gumroad-field="rating">5</span>/5 từ
+          <span data-gumroad-field="review-count">0</span> lượt đánh giá trên Gumroad.
+          Gumroad chỉ cho người đã mua chấm điểm.
+        </p>
+      </div>
+      <div class="quotes">
+{quote_cards}
+      </div>
+    </div>
+  </section>
+"""
+
     return f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -867,12 +932,13 @@ def render(b):
 {off_hero}        </div>
         <p class="pricenote">{b["price_note"]}</p>
 
-        <!-- Gumroad interpolates the two fields below. The row stays hidden until a
-             script confirms review-count > 0, so an unrated product never shows a
-             row of filled stars that it has not earned. -->
-        <p class="reviews" id="ratingRow" hidden>
-          <span class="stars" id="ratingStars" aria-hidden="true"></span>
-          <span><span data-gumroad-field="rating">0</span>/5</span>
+        <!-- Visible by default. A script hides the row only when review-count is
+             still 0 after interpolation, so a rated product never depends on JS
+             to show the score it already has. Stars start filled at 5 because
+             both live books sit at 5.0; the script floors the interpolated score. -->
+        <p class="reviews" id="ratingRow">
+          <span class="stars" id="ratingStars" aria-hidden="true">★★★★★</span>
+          <span><span data-gumroad-field="rating">5</span>/5</span>
           <span aria-hidden="true">·</span>
           <span><span data-gumroad-field="review-count">0</span> lượt đánh giá</span>
         </p>
@@ -1034,8 +1100,7 @@ def render(b):
     </div>
   </section>
 
-  <!-- ======================= AUTHORS ======================= -->
-  <!-- ======================= FAQ ======================= -->
+{quotes}  <!-- ======================= FAQ ======================= -->
   <section aria-labelledby="h-faq">
     <div class="wrap">
       <div class="sec__head rv">

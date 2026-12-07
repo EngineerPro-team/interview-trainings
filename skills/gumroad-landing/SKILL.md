@@ -123,17 +123,19 @@ Keep `price` in `src/assets/ebooks-data.js` and the cross-sell card prices in sy
 
 ## Reviews
 
-Gumroad exposes only the **aggregate** on a custom page: `data-gumroad-field="rating"` and `data-gumroad-field="review-count"`. There is no field for individual review text, so the page can show a score and a count but not quotes. To feature a specific review, paste it in as a testimonial by hand.
+Gumroad exposes only the **aggregate** on a custom page: `data-gumroad-field="rating"` and `data-gumroad-field="review-count"`. There is no field for individual review text, and the landing iframe is sandboxed so it cannot fetch `GET /product_reviews?product_id=…` itself. Pull quotes from that public endpoint (or the product page) and bake them into `testimonials` in `build.py`. Star-only ratings increment the count but have no quote to show.
+
+The rating row is **visible by default**. A script hides it only when interpolated `review-count` is still `0`. Do not start it `hidden` — if the script never runs, a rated product would show no score at all. That is what hid the live 5/5 scores for Forty Seconds and Cafe Talk.
 
 Only verified buyers can rate, so there is no public "write a review" control to put on the page. Two things drive reviews instead:
 
 - The last FAQ entry (`FAQ_REVIEW`, shared by both pages) points buyers at `https://app.gumroad.com/library`.
 - Each product has a `custom_receipt` asking for a rating after they read. Set it with `gumroad products update <id> --custom-receipt "..."`.
 
-**The rating row starts `hidden` and a script reveals it only when `review-count > 0`,** using `Math.floor` on the score so it never shows a star that was not earned. Two traps here:
+The script still uses `Math.floor` on the score so it never paints a star that was not earned. Two traps here:
 
 - A CSS `display` rule beats the `hidden` attribute. `base.css` has `[hidden] { display: none !important; }` to restore it — do not remove that rule.
-- Locally the fields render their **fallback** text, so localhost always looks like zero reviews. Only the published page shows real numbers. Check ratings on the live URL, never on `localhost:8002`.
+- Locally the fields render their **fallback** text, so localhost looks like zero reviews and the script hides the row. Only the published page shows real numbers. Check ratings on the live URL, never on `localhost:8002`. Refresh `testimonials` in `build.py` whenever a new written review lands (`curl -G https://engineerprovn.gumroad.com/product_reviews --data-urlencode product_id=<id>`).
 
 ## Layout rules learned the hard way
 
