@@ -44,6 +44,14 @@ window.SCHEDULE = [
     durVi: "12 buổi · 12 tuần", durEn: "12 sessions · 12 weeks",
   },
   {
+    course: "khoa-hoc-system-design-interview-big-tech",
+    label: "System Design Interview Level 1",
+    date: "2027-01-10",
+    dayVi: "Chủ nhật hàng tuần", dayEn: "Every Sunday",
+    time: "08:00–10:00",
+    durVi: "12 buổi · 12 tuần", durEn: "12 sessions · 12 weeks",
+  },
+  {
     course: "behaviour-interview-course",
     label: "Behavioral Interview",
     date: "2027-01-09",
@@ -58,14 +66,6 @@ window.SCHEDULE = [
     dayVi: "Tối Thứ 7 hàng tuần", dayEn: "Saturday evenings",
     time: "21:00–22:30",
     durVi: "10 buổi · 10 tuần", durEn: "10 sessions · 10 weeks",
-  },
-  {
-    course: "khoa-hoc-system-design-interview-big-tech",
-    label: "System Design Interview Level 1",
-    date: "2027-01-03",
-    dayVi: "Chủ nhật hàng tuần", dayEn: "Every Sunday",
-    time: "08:00–10:00",
-    durVi: "12 buổi · 12 tuần", durEn: "12 sessions · 12 weeks",
   },
   {
     course: "khoa-hoc-dsa",
